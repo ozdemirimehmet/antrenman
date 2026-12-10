@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2a47b5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Antrenman" />
+  <title>Antrenman Programım</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #2a47b5;
+      --bg-mid: #3456cb;
+      --bg-dark: #16266b;
+      --header-top: #4b70e4;
+      --header-bot: #3758ca;
+      --card-bg: #ffffff;
+      --ink: #111111;
+      --divider: #222222;
+      --input-border: #c5cde3;
+      --focus-blue: #3b63e0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      min-height: 100%;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Montserrat', 'Arial Black', Arial, sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding-top: max(clamp(6px, 1vh, 14px), env(safe-area-inset-top));
+      padding-right: max(clamp(12px, 2vw, 28px), env(safe-area-inset-right));
+      padding-bottom: max(clamp(6px, 1vh, 14px), env(safe-area-inset-bottom));
+      padding-left: max(clamp(12px, 2vw, 28px), env(safe-area-inset-left));
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse at 50% 42%, rgba(86, 122, 240, 0.42) 0%, rgba(42, 71, 181, 0.1) 52%, rgba(16, 30, 92, 0.78) 100%),
+        radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.09) 0%, transparent 40%),
+        radial-gradient(circle at 85% 78%, rgba(11, 22, 76, 0.55) 0%, transparent 45%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.85  0 0 0 0 0.9  0 0 0 0 1  0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: cover, cover, cover, 260px 260px;
+    }
+
+    .board {
+      width: 100%;
+      max-width: 1520px;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(7px, 1.2vh, 16px);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .backup-status {
+      color: rgba(255, 255, 255, 0.86);
+      font-weight: 600;
+      font-size: clamp(11px, 1.3vh, 12.5px);
+      margin-right: 4px;
+      text-shadow: 0 1px 2px rgba(9, 18, 62, 0.45);
+    }
+
+    .toolbar-btn {
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toolbar-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .toolbar-btn:active {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    .hidden-file-input {
+      display: none;
+    }
+
+    .row {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: clamp(12px, 1.6vw, 24px);
+    }
+
+    .row-top .card {
+      flex: 0 1 calc((100% - 2 * clamp(12px, 1.6vw, 24px)) / 3);
+      min-width: 0;
+    }
+
+    .row-bottom .card {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      box-shadow: 0 10px 26px rgba(9, 18, 62, 0.42), 0 2px 6px rgba(9, 18, 62, 0.28);
+      padding: clamp(5px, 0.78vh, 10px) clamp(8px, 1vw, 13px) clamp(6px, 0.85vh, 11px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      background: linear-gradient(180deg, var(--header-top) 0%, var(--header-bot) 100%);
+      color: #ffffff;
+      border-radius: 7px;
+      padding: clamp(4px, 0.65vh, 8px) clamp(10px, 1.1vw, 14px);
+      font-weight: 800;
+      font-size: clamp(13px, 1.68vh, 18px);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.15;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      margin-bottom: clamp(2px, 0.35vh, 4px);
+      flex-shrink: 0;
+    }
+
+    .exercise-list {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .exercise-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: clamp(3.5px, 0.52vh, 7px) 2px;
+      border-bottom: 1.5px solid var(--divider);
+    }
+
+    .exercise-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .exercise-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .superset-lines {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(3px, 0.4vh, 5px);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .superset-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .exercise-name {
+      font-weight: 700;
+      font-size: clamp(11px, 1.34vh, 14.5px);
+      line-height: 1.16;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .superset-line .exercise-name {
+      font-size: clamp(10.5px, 1.22vh, 13.5px);
+    }
+
+    .weight-input {
+      width: clamp(54px, 4.4vw, 66px);
+      height: clamp(21px, 2.6vh, 28px);
+      flex-shrink: 0;
+      border: 1.5px solid var(--input-border);
+      border-radius: 5px;
+      text-align: center;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: clamp(11px, 1.28vh, 13.5px);
+      color: var(--ink);
+      background: #f7f9ff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .weight-input::placeholder {
+      color: #8c96b2;
+      font-weight: 600;
+      font-size: clamp(10px, 1.1vh, 12px);
+    }
+
+    .weight-input:focus {
+      outline: none;
+      border-color: var(--focus-blue);
+      background: #ffffff;
+      box-shadow: 0 0 0 2.5px rgba(59, 99, 224, 0.24);
+    }
+
+    .sets-reps {
+      flex-shrink: 0;
+      min-width: clamp(46px, 4.2vw, 60px);
+      text-align: center;
+      font-weight: 800;
+      font-size: clamp(11px, 1.34vh, 14.5px);
+      line-height: 1.15;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 800px) {
+      body {
+        display: block;
+        padding-top: max(14px, env(safe-area-inset-top));
+        padding-right: max(12px, env(safe-area-inset-right));
+        padding-bottom: max(24px, env(safe-area-inset-bottom));
+        padding-left: max(12px, env(safe-area-inset-left));
+        height: auto;
+      }
+
+      .board {
+        gap: 12px;
+      }
+
+      .toolbar {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .backup-status {
+        flex: 1 1 100%;
+        margin-right: 0;
+        font-size: 12px;
+      }
+
+      .toolbar-btn {
+        flex: 1 1 auto;
+        height: 34px;
+        font-size: 13px;
+      }
+
+      .row {
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .row-top .card,
+      .row-bottom .card {
+        flex: none;
+        width: 100%;
+      }
+
+      .card {
+        padding: 10px 12px 12px;
+      }
+
+      .card-header {
+        font-size: 16px;
+        padding: 8px 12px;
+      }
+
+      .exercise-row {
+        padding: 8px 2px;
+      }
+
+      .exercise-name,
+      .sets-reps {
+        font-size: 13.5px;
+      }
+
+      .superset-line .exercise-name {
+        font-size: 12.5px;
+      }
+
+      .weight-input {
+        width: 64px;
+        height: 32px;
+        font-size: 16px;
+      }
+
+      .sets-reps {
+        min-width: 54px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="board" id="board">
+    <div class="toolbar">
+      <span class="backup-status" id="backupStatus">Henüz yedek yok</span>
+      <button type="button" class="toolbar-btn" id="backupBtn">Yedekle</button>
+      <button type="button" class="toolbar-btn" id="restoreBtn">Geri Yükle</button>
+      <input type="file" id="restoreFileInput" class="hidden-file-input" accept=".json,application/json" />
+    </div>
+  </main>
+
+  <script>
+    const PROGRAM = [
+      {
+        row: 'top',
+        days: [
+          {
+            day: 'SALI',
+            exercises: [
+              { name: 'Shoulder Press Machine', sets: '2x6-8' },
+              { name: 'Lateral Raise', sets: '3x8-10' },
+              { name: 'Smith Machine Low Incline Press', sets: '2x5-6' },
+              { name: 'Chest Fly Machine', sets: '2x6-8' },
+              { name: 'Cable Rear Delt Fly', sets: '2x8-10' },
+              { name: 'Triceps Pushdown', sets: '2x6-8' },
+              { name: 'Overhead Rope Extension', sets: '2x8-10' }
+            ]
+          },
+          {
+            day: 'ÇARŞAMBA',
+            exercises: [
+              { name: 'Plate Loaded Wide Grip Row', sets: '3x6-8' },
+              { name: 'Lat Pulldown', sets: '3x6-8' },
+              { name: 'Romanian Deadlift', sets: '2x5-6' },
+              { name: 'Cable Curl', sets: '2x6-8' },
+              { superset: ['Hammer Curl', 'Reverse Barbell Curl'], sets: '2x8-10' },
+              { name: 'Leg Extension', sets: '2x6-8' },
+              { name: 'Seated Leg Curl', sets: '1x8-10' }
+            ]
+          }
+        ]
+      },
+      {
+        row: 'bottom',
+        days: [
+          {
+            day: 'CUMA',
+            exercises: [
+              { name: 'Plate Loaded Chest Press', sets: '2x5-6' },
+              { name: 'Smith Machine Low Incline Press', sets: '2x5-6' },
+              { name: 'Chest Fly Machine', sets: '1x6-8' },
+              { name: 'Shoulder Press Machine', sets: '2x6-8' },
+              { name: 'Lateral Raise', sets: '3x8-10' },
+              { name: 'Triceps Pushdown', sets: '2x6-8' },
+              { name: 'Overhead Rope Extension', sets: '2x8-10' }
+            ]
+          },
+          {
+            day: 'CUMARTESİ',
+            exercises: [
+              { name: 'Lat Pulldown', sets: '2x6-8' },
+              { name: 'Plate Loaded Wide Grip Row', sets: '3x6-8' },
+              { name: 'Cable Row', sets: '1x8-10' },
+              { name: 'Incline Dumbell Curl', sets: '2x6-8' },
+              { name: 'Cable Curl', sets: '2x6-8' },
+              { superset: ['Hammer Curl', 'Reverse Barbell Curl'], sets: '2x8-10' }
+            ]
+          },
+          {
+            day: 'PAZAR',
+            exercises: [
+              { name: 'Leg Press', sets: '2x6-8' },
+              { name: 'Smith Machine Squat', sets: '2x6-8' },
+              { name: 'Leg Extension', sets: '2x8-10' },
+              { name: 'Seated Leg Curl', sets: '3x8-10' },
+              { name: 'Cable Crunch', sets: '3x10' },
+              { name: 'Standing Calf Raise', sets: '3x10' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const KG_PREFIX = 'spor:kg:';
+    const LAST_BACKUP_KEY = 'spor:lastBackup';
+
+    function storageKey(exerciseName) {
+      return `${KG_PREFIX}${exerciseName}`;
+    }
+
+    function getAllExerciseNames() {
+      const seen = new Set();
+      const names = [];
+      PROGRAM.forEach((group) => {
+        group.days.forEach((dayData) => {
+          dayData.exercises.forEach((item) => {
+            const list = item.superset ? item.superset : [item.name];
+            list.forEach((name) => {
+              if (!seen.has(name)) {
+                seen.add(name);
+                names.push(name);
+              }
+            });
+          });
+        });
+      });
+      return names;
+    }
+
+    function migrateLegacyStorage() {
+      try {
+        const names = getAllExerciseNames();
+        const days = PROGRAM.flatMap((group) => group.days.map((d) => d.day));
+
+        names.forEach((name) => {
+          const newKey = storageKey(name);
+          if (localStorage.getItem(newKey) === null) {
+            for (const day of days) {
+              const oldVal = localStorage.getItem(`spor:${day}:${name}`);
+              if (oldVal !== null && oldVal !== '') {
+                localStorage.setItem(newKey, oldVal);
+                break;
+              }
+            }
+          }
+        });
+
+        const toRemove = [];
+        for (let i = 0; i < localStorage.length; i += 1) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('spor:') && !k.startsWith(KG_PREFIX) && k !== LAST_BACKUP_KEY) {
+            toRemove.push(k);
+          }
+        }
+        toRemove.forEach((k) => localStorage.removeItem(k));
+      } catch (_) {}
+    }
+
+    function syncInputsForExercise(exerciseName, value, sourceInput) {
+      document.querySelectorAll('.weight-input').forEach((el) => {
+        if (el !== sourceInput && el.dataset.exercise === exerciseName) {
+          el.value = value;
+        }
+      });
+    }
+
+    function refreshAllInputs() {
+      document.querySelectorAll('.weight-input').forEach((el) => {
+        const name = el.dataset.exercise;
+        try {
+          const saved = localStorage.getItem(storageKey(name));
+          el.value = saved !== null ? saved : '';
+        } catch (_) {
+          el.value = '';
+        }
+      });
+    }
+
+    function createWeightInput(day, exerciseName) {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.inputMode = 'decimal';
+      input.placeholder = 'kg';
+      input.className = 'weight-input';
+      input.dataset.exercise = exerciseName;
+      input.setAttribute('aria-label', `${day} - ${exerciseName} ağırlık`);
+
+      const key = storageKey(exerciseName);
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved !== null) {
+          input.value = saved;
+        }
+      } catch (_) {}
+
+      input.addEventListener('input', () => {
+        const val = input.value;
+        try {
+          if (val === '') {
+            localStorage.removeItem(key);
+          } else {
+            localStorage.setItem(key, val);
+          }
+        } catch (_) {}
+        syncInputsForExercise(exerciseName, val, input);
+      });
+
+      return input;
+    }
+
+    function buildRow(day, item) {
+      const row = document.createElement('div');
+      row.className = 'exercise-row';
+
+      if (item.superset) {
+        const linesWrap = document.createElement('div');
+        linesWrap.className = 'superset-lines';
+
+        item.superset.forEach((subName) => {
+          const line = document.createElement('div');
+          line.className = 'superset-line';
+
+          const label = document.createElement('span');
+          label.className = 'exercise-name';
+          label.textContent = subName;
+
+          line.appendChild(label);
+          line.appendChild(createWeightInput(day, subName));
+          linesWrap.appendChild(line);
+        });
+
+        row.appendChild(linesWrap);
+      } else {
+        const main = document.createElement('div');
+        main.className = 'exercise-main';
+
+        const label = document.createElement('span');
+        label.className = 'exercise-name';
+        label.textContent = item.name;
+
+        main.appendChild(label);
+        main.appendChild(createWeightInput(day, item.name));
+        row.appendChild(main);
+      }
+
+      const setsEl = document.createElement('span');
+      setsEl.className = 'sets-reps';
+      setsEl.textContent = item.sets;
+      row.appendChild(setsEl);
+
+      return row;
+    }
+
+    function renderBoard() {
+      const board = document.getElementById('board');
+
+      PROGRAM.forEach((group) => {
+        const rowEl = document.createElement('section');
+        rowEl.className = `row row-${group.row}`;
+
+        group.days.forEach((dayData) => {
+          const card = document.createElement('article');
+          card.className = 'card';
+
+          const header = document.createElement('h2');
+          header.className = 'card-header';
+          header.textContent = dayData.day;
+
+          const list = document.createElement('div');
+          list.className = 'exercise-list';
+
+          dayData.exercises.forEach((item) => {
+            list.appendChild(buildRow(dayData.day, item));
+          });
+
+          card.appendChild(header);
+          card.appendChild(list);
+          rowEl.appendChild(card);
+        });
+
+        board.appendChild(rowEl);
+      });
+    }
+
+    function formatDateTr(isoString) {
+      const d = new Date(isoString);
+      if (Number.isNaN(d.getTime())) return null;
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      return `${dd}.${mm}.${yyyy}`;
+    }
+
+    function updateBackupStatus() {
+      const statusEl = document.getElementById('backupStatus');
+      try {
+        const iso = localStorage.getItem(LAST_BACKUP_KEY);
+        const formatted = iso ? formatDateTr(iso) : null;
+        statusEl.textContent = formatted ? `Son yedek: ${formatted}` : 'Henüz yedek yok';
+      } catch (_) {
+        statusEl.textContent = 'Henüz yedek yok';
+      }
+    }
+
+    function buildBackupObject() {
+      const weights = {};
+      try {
+        for (let i = 0; i < localStorage.length; i += 1) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(KG_PREFIX)) {
+            const val = localStorage.getItem(k);
+            if (val !== null && val !== '') {
+              weights[k.slice(KG_PREFIX.length)] = val;
+            }
+          }
+        }
+      } catch (_) {}
+
+      return {
+        app: 'spor',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        weights
+      };
+    }
+
+    function isValidBackupObject(data) {
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+      const w = data.weights;
+      if (!w || typeof w !== 'object' || Array.isArray(w)) return false;
+      return Object.values(w).every((val) => typeof val === 'string' || (typeof val === 'number' && Number.isFinite(val)));
+    }
+
+    function applyBackupObject(data) {
+      if (!isValidBackupObject(data)) {
+        throw new Error('Geçersiz yedek dosyası.');
+      }
+      const existingKgKeys = [];
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(KG_PREFIX)) {
+          existingKgKeys.push(k);
+        }
+      }
+      existingKgKeys.forEach((k) => localStorage.removeItem(k));
+
+      Object.entries(data.weights).forEach(([name, val]) => {
+        const strVal = String(val);
+        if (strVal !== '') {
+          localStorage.setItem(storageKey(name), strVal);
+        }
+      });
+
+      refreshAllInputs();
+    }
+
+    async function handleBackupClick() {
+      const payload = buildBackupObject();
+      const jsonText = JSON.stringify(payload, null, 2);
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const filename = `antrenman-yedek-${yyyy}-${mm}-${dd}.json`;
+
+      const file = new File([jsonText], filename, { type: 'application/json' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'Antrenman Yedeği' });
+          localStorage.setItem(LAST_BACKUP_KEY, payload.exportedAt);
+          updateBackupStatus();
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      const blob = new Blob([jsonText], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      try {
+        localStorage.setItem(LAST_BACKUP_KEY, payload.exportedAt);
+      } catch (_) {}
+      updateBackupStatus();
+    }
+
+    function setupBackupControls() {
+      const backupBtn = document.getElementById('backupBtn');
+      const restoreBtn = document.getElementById('restoreBtn');
+      const fileInput = document.getElementById('restoreFileInput');
+
+      backupBtn.addEventListener('click', handleBackupClick);
+      restoreBtn.addEventListener('click', () => fileInput.click());
+
+      fileInput.addEventListener('change', async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (!isValidBackupObject(parsed)) {
+            alert('Geçersiz yedek dosyası.');
+            return;
+          }
+          if (!confirm('Mevcut kayıtların yedekteki verilerle değiştirilecek. Devam edilsin mi?')) {
+            return;
+          }
+          applyBackupObject(parsed);
+          alert('Yedek geri yüklendi ✔');
+        } catch (_) {
+          alert('Geçersiz yedek dosyası.');
+        } finally {
+          fileInput.value = '';
+        }
+      });
+    }
+
+    window.sporBackup = {
+      build: buildBackupObject,
+      apply: applyBackupObject
+    };
+
+    migrateLegacyStorage();
+    renderBoard();
+    updateBackupStatus();
+    setupBackupControls();
+
+    try {
+      navigator.storage?.persist?.();
+    } catch (_) {}
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
